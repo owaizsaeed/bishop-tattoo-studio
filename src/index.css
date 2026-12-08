@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+body {
+  margin: 0;
+  background: #000;
+  color: #f3efe7;
+}
+
+.bishop-hero {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding-block: 1rem 2rem;
+}
+
+.bishop-stage {
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  width: min(calc(100% - 2rem), 69rem);
+  height: clamp(11.25rem, 64svh, 41.25rem);
+  user-select: none;
+}
+
+.bishop-canvas,
+.bishop-wordmark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bishop-wordmark {
+  fill: currentColor;
+}
+
+.bishop-seal,
+.bishop-trigger {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+.bishop-seal {
+  width: min(88cqw, 84cqh, 420px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  clip-path: circle(50%);
+  pointer-events: none;
+}
+
+.bishop-seal img {
+  position: absolute;
+  top: -0.27027%;
+  left: -12.61261%;
+  width: 125.22523%;
+  max-width: none;
+  height: 101.98198%;
+}
+
+.bishop-trigger {
+  width: min(100cqw, 225cqh);
+  height: min(26cqw, 58cqh);
+  border-radius: 0.25rem;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bishop-trigger[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.bishop-controls {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% + min(11.5cqw, 26cqh) + 1.2rem);
+  text-align: center;
+  color: #c4bdb1;
+  font-size: 0.875rem;
+  letter-spacing: 0.075em;
+}
+
+.bishop-controls[data-scene="seal"] {
+  top: calc(50% + min(44cqw, 42cqh, 210px) + 0.85rem);
+}
+
+.bishop-controls[data-dragging="true"] {
+  opacity: 0;
+}
+
+.bishop-controls span {
+  margin-inline-start: 0.35em;
+}
+
+.bishop-controls button {
+  min-height: 44px;
+  padding-inline: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  cursor: pointer;
+}
+
+.bishop-trigger:focus-visible,
+.bishop-controls button:focus-visible {
+  outline: 1px solid #f3efe7;
+  outline-offset: 4px;
+}
+
+/* The logo is the resting state; the opening never waits for a gesture. */
+.bishop-stage .bishop-wordmark,.bishop-stage .bishop-canvas,.bishop-stage .bishop-seal{visibility:hidden}
+.bishop-stage[data-scene="wordmark"] .bishop-wordmark,
+.bishop-stage[data-scene="revealing"] .bishop-canvas,
+.bishop-stage[data-scene="seal"] .bishop-seal{visibility:visible}
+.bishop-controls:not([data-scene="seal"]){top:auto;bottom:0}
+.bishop-controls button{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase}
+.bishop-stage[data-scene="revealing"][data-fallback="true"] .bishop-wordmark{
+  visibility:visible;animation:bishop-fallback-drop .48s cubic-bezier(.55,.02,.9,.55) both
+}
+.bishop-stage[data-scene="revealing"][data-fallback="true"] .bishop-seal{
+  visibility:visible;animation:bishop-fallback-seal .68s .36s cubic-bezier(.2,.68,.3,1) both
+}
+@keyframes bishop-fallback-drop{
+  0%{opacity:1;transform:translateY(0) scaleY(1)}
+  64%{opacity:1;transform:translateY(13%) scaleY(1.14)}
+  100%{opacity:0;transform:translateY(31%) scale(.55,.12)}
+}
+@keyframes bishop-fallback-seal{
+  from{opacity:0;clip-path:circle(0% at 50% 100%)}
+  to{opacity:1;clip-path:circle(50% at 50% 50%)}
+}
+@media(prefers-reduced-motion:reduce){.bishop-replay{display:none}}
+
+/* Keep the homepage blank; the full-screen intro is a separate layer. */
+.bishop-home{min-height:100svh;outline:none;background:#000}
+.bishop-hero{position:fixed;inset:0;overflow:hidden;background:#000}
+.bishop-stage[data-fallback="false"]:is([data-scene="seal"],[data-scene="draining"]) .bishop-canvas{visibility:visible}
+.bishop-stage[data-fallback="false"][data-scene="seal"] .bishop-seal{visibility:hidden}
+.bishop-stage[data-fallback="true"][data-scene="draining"] .bishop-seal{
+  visibility:visible;animation:bishop-fallback-drain 1220ms cubic-bezier(.42,0,.62,1) both
+}
+@keyframes bishop-fallback-drain{
+  0%{clip-path:ellipse(50% 50% at 50% 50%);opacity:1}
+  60%{clip-path:ellipse(42% 20% at 50% 76%);opacity:1}
+  84%{clip-path:ellipse(23% 3% at 50% 96%);opacity:.78}
+  100%{clip-path:ellipse(0% 0% at 50% 99%);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.bishop-hero{display:none}}
+
+@font-face{font-family:BishopBlackletter;src:url('/bishop-blackletter.ttf') format('truetype');font-display:swap}
+.bishop-hero{z-index:5}
+.bishop-landing[data-ready="false"]{overflow:hidden;height:100svh}
+.bishop-landing{--bone:#f3efe7;--ink:#000;color:var(--bone);background:var(--ink)}
+.bishop-landing-hero{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.bishop-landing-header,.bishop-landing-caption{display:flex;align-items:center;justify-content:space-between;padding-inline:clamp(14px,1.9vw,32px);gap:16px}
+.bishop-landing-header{min-height:64px;padding-block:6px;font-family:Arial,sans-serif;font-weight:750;text-transform:uppercase}
+.bishop-landing-brand{padding:.08em .12em;border:1.5px solid currentColor;border-radius:2px;font-size:clamp(1.6rem,3vw,2.7rem);letter-spacing:-.045em;line-height:1.08}
+.bishop-landing-nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:clamp(.5rem,3.25vw,3.35rem)}
+.bishop-landing-nav button{min-height:42px;font-size:clamp(.64rem,1.23vw,.95rem);white-space:nowrap;cursor:pointer;text-transform:uppercase}
+.bishop-landing-nav button:hover,.bishop-landing-caption a:hover{text-decoration:underline;text-underline-offset:5px}
+.bishop-landing-stage{display:grid;position:relative;isolation:isolate;place-items:center;min-height:0}
+.bishop-typefield{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;pointer-events:none}
+.bishop-type-row{font-family:BishopBlackletter,"Old English Text MT",Georgia,serif;font-weight:400;font-size:clamp(3.4rem,7.7vw,9.5rem);line-height:.91;white-space:nowrap}
+.bishop-type-row>div{display:flex;width:max-content;animation:bishop-letter-track 38s linear infinite}
+.bishop-type-row:nth-child(even)>div{animation-direction:reverse;animation-delay:-15s}
+.bishop-type-row:nth-child(3)>div{animation-delay:-8s}
+.bishop-type-row:nth-child(4)>div{animation-delay:-25s}
+.bishop-type-row span{display:block;padding-inline-end:.4em}
+@keyframes bishop-letter-track{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.bishop-landing-visual{position:relative;z-index:1;width:min(40vw,calc(100svh - 115px),650px);aspect-ratio:1;margin:0;background:#141414;overflow:hidden}
+.bishop-landing-visual img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.10);animation:bishop-camera 17s ease-in-out infinite alternate}
+@keyframes bishop-camera{from{transform:scale(1.005)}to{transform:scale(1.10) translate(-1.4%,1%)}}
+.bishop-landing-caption{min-height:44px;font:750 clamp(.7rem,1.3vw,.95rem)/1.15 Arial,sans-serif;text-transform:uppercase}
+.bishop-landing-caption a{display:grid;place-items:center;width:44px;min-height:44px}
+.bishop-landing-caption svg{max-width:90%}
+.bishop-landing-studio{border-top:1px solid #615d57;min-height:48svh;display:grid;align-content:center;justify-items:start;gap:1rem;padding:clamp(20px,6vw,96px)}
+.bishop-landing-studio h2,.bishop-landing-dialog h2{font:400 clamp(2.75rem,6vw,6rem)/1 BishopBlackletter,Georgia,serif}
+.bishop-landing-studio button,.bishop-landing-dialog button{border:1px solid currentColor;padding:10px 15px;min-height:44px;cursor:pointer}
+.bishop-landing-dialog{inset:0;margin:auto;width:min(90vw,34rem);padding:clamp(18px,5vw,42px);color:var(--bone);background:#111;border:1px solid #7d766d}
+.bishop-landing-dialog p,.bishop-landing-dialog form{margin-top:1.25rem}
+.bishop-landing-dialog::backdrop{background:#000b}
+.bishop-landing :is(button,a):focus-visible{outline:1px solid currentColor;outline-offset:3px}
+@media(max-width:700px){
+  .bishop-landing-header{align-items:flex-start;flex-direction:column;gap:0;padding-block:10px 4px}
+  .bishop-landing-nav{width:100%;justify-content:space-between;gap:6px}
+  .bishop-landing-nav button{font-size:clamp(.55rem,2.22vw,.75rem);min-height:44px}
+  .bishop-landing-visual{width:min(72vw,calc(100svh - 145px),390px)}
+  .bishop-type-row{font-size:clamp(3.25rem,13vw,5.65rem)}
+}
+@media(prefers-reduced-motion:reduce){.bishop-type-row>div,.bishop-landing-visual img{animation:none}}
+
+.bishop-landing-visual video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.12);opacity:0}
+.bishop-landing-visual video[data-playing="true"]{opacity:1}
+.bishop-landing[data-motion="false"] :is(.bishop-type-row>div,.bishop-landing-visual img){animation-play-state:paused}
+.bishop-motion-toggle{font-size:.57rem;letter-spacing:.10em;text-transform:uppercase;min-height:44px;padding-inline:.55rem;color:#bbb2a6;cursor:pointer;margin-inline-start:auto}
