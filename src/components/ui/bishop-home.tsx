@@ -1,21 +1,33 @@
 import { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
+import { BishopHeader } from "./bishop-header"
 
-const links = [
-  { label: "Artists", title: "The artists", note: "Artist profiles are not part of this preview yet." },
-  { label: "Book appointment", title: "Book an appointment", note: "Booking is not connected in this local preview." },
-  { label: "Gallery", title: "The gallery", note: "The hero imagery is editorial, not a Bishop portfolio piece." },
-  { label: "Our story", title: "Bishop Tattoo Studio", note: "Tattoo & piercing." },
-  { label: "Contact", title: "Contact the studio", note: "Contact details are not connected in this local preview." },
-] as const
-const rows = ["WEAR YOUR STORY.", "MAKE YOUR MARK.", "WEAR YOUR STORY.", "MAKE YOUR MARK."]
+const phrases = ["WEAR YOUR STORY.", "MAKE YOUR MARK."]
+const rows = Array.from({ length: 12 }, (_, index) => phrases[index % phrases.length])
+const motionSetting = "bishop-hero-motion"
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)"
+
+function readMotionSetting() {
+  try {
+    return localStorage.getItem(motionSetting) !== "off"
+  } catch {
+    return true
+  }
+}
 
 export function BishopHome({ ready }: { ready: boolean }) {
-  const [motion, setMotion] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+  const [motionEnabled, setMotionEnabled] = useState(readMotionSetting)
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(reducedMotionQuery).matches)
+  const motion = motionEnabled && !reducedMotion
   const [videoReady, setVideoReady] = useState(false)
   const video = useRef<HTMLVideoElement>(null)
+  const footer = document.getElementById("bishop-footer")
   useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const sync = () => setMotion(!preference.matches)
+    const preference = window.matchMedia(reducedMotionQuery)
+    const sync = () => {
+      setVideoReady(false)
+      setReducedMotion(preference.matches)
+    }
     preference.addEventListener("change", sync)
     return () => preference.removeEventListener("change", sync)
   }, [])
@@ -23,20 +35,21 @@ export function BishopHome({ ready }: { ready: boolean }) {
     if (ready && motion) void video.current?.play().catch(() => {})
     else video.current?.pause()
   }, [ready, motion])
-  const [active, setActive] = useState<number | null>(null)
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    if (active !== null && dialog.current && !dialog.current.open) dialog.current.showModal()
-  }, [active])
-  const selected = active === null ? undefined : links[active]
-  return <div className="bishop-landing" data-ready={ready} data-motion={motion}>
+
+  function toggleMotion() {
+    const next = !motionEnabled
+    setVideoReady(false)
+    setMotionEnabled(next)
+    try {
+      localStorage.setItem(motionSetting, next ? "on" : "off")
+    } catch {
+      // The setting still works while the page is open.
+    }
+  }
+
+  return <div className="bishop-landing" data-ready={ready} data-motion={ready && motion}>
     <section className="bishop-landing-hero" id="top" aria-label="Bishop Tattoo Studio">
-      <header className="bishop-landing-header">
-        <a href="#top" className="bishop-landing-brand" aria-label="Bishop Tattoo Studio home">BISHOP</a>
-        <nav className="bishop-landing-nav" aria-label="Main">
-          {links.map(({ label }, i) => <button key={label} onClick={() => setActive(i)}>{label}</button>)}
-        </nav>
-      </header>
+      <BishopHeader />
       <div className="bishop-landing-stage">
         <div className="bishop-typefield" aria-hidden="true">
           {rows.map((line, i) => <div className="bishop-type-row" key={i}><div>
@@ -51,9 +64,6 @@ export function BishopHome({ ready }: { ready: boolean }) {
       </div>
       <div className="bishop-landing-caption">
         <p>Wear your story.</p>
-        <button className="bishop-motion-toggle" type="button" onClick={() => {setVideoReady(false); setMotion(!motion)}}>
-          {motion ? "Pause motion" : "Play motion"}
-        </button>
         <a href="#studio" aria-label="Scroll to the studio">
           <svg width="36" height="16" viewBox="0 0 36 16" fill="none" aria-hidden="true"><path d="m2 2 16 11L34 2" stroke="currentColor" strokeWidth="1.8" /></svg>
         </a>
@@ -62,11 +72,15 @@ export function BishopHome({ ready }: { ready: boolean }) {
     <section className="bishop-landing-studio" id="studio">
       <p>Tattoo &amp; Piercing</p>
       <h2>Make your mark.</h2>
-      <button onClick={() => setActive(1)}>Book appointment</button>
+      <a href="/book/">Book appointment</a>
     </section>
-    <dialog ref={dialog} className="bishop-landing-dialog" onClose={() => setActive(null)} aria-labelledby="bishop-dialog-title">
-      {selected && <><h2 id="bishop-dialog-title">{selected.title}</h2><p>{selected.note}</p></>}
-      <form method="dialog"><button>Close</button></form>
-    </dialog>
+    {ready && footer && createPortal(
+      reducedMotion
+        ? <p>Motion off · Reduced motion enabled on your device</p>
+        : <button className="bishop-motion-toggle" type="button" onClick={toggleMotion} aria-pressed={motion} aria-label="Hero motion">
+            Motion {motion ? "on" : "off"}
+          </button>,
+      footer,
+    )}
   </div>
 }

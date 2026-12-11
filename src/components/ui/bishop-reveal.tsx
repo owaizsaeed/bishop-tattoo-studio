@@ -16,21 +16,23 @@ export function BishopReveal() {
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const image = useRef<HTMLImageElement>(null)
-  const home = useRef<HTMLElement>(null)
-  const skip = useRef<HTMLButtonElement>(null)
-  const transferFocus = useRef(false)
   const active = scene !== "home"
 
   function finishIntro() {
-    transferFocus.current ||= document.activeElement === skip.current
     setScene("home")
   }
 
   useEffect(() => {
-    if (!active) {
-      if (transferFocus.current) home.current?.focus({ preventScroll: true })
-      return
+    const content = document.getElementById("studio-content")
+    if (content) content.inert = active
+    if (!active && window.location.hash) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
     }
+    return () => { if (content) content.inert = false }
+  }, [active])
+
+  useEffect(() => {
+    if (!active) return
     const surface = canvas.current
     const logo = image.current
     if (!surface || !logo) return
@@ -115,9 +117,9 @@ export function BishopReveal() {
   const { width, height, baseline } = wordmarkSpace
   return (
     <>
-      <main ref={home} className="bishop-home" tabIndex={-1} aria-hidden={active}>
+      <div className="bishop-home" aria-hidden={active} inert={active}>
         <BishopHome ready={!active} />
-      </main>
+      </div>
       {active && <div className="bishop-hero" aria-label="Studio intro">
         <div className="bishop-stage" ref={stage} data-scene={scene} data-fallback={fallback}>
           <svg aria-hidden="true" className="bishop-wordmark"
@@ -129,9 +131,6 @@ export function BishopReveal() {
           <canvas aria-hidden="true" className="bishop-canvas" ref={canvas} />
           <div className="bishop-seal">
             <img ref={image} src={sealImage} alt="Bishop Tattoo Studio, Tattoo & Piercing" width="1390" height="1132" />
-          </div>
-          <div className="bishop-controls" data-scene={scene}>
-            <button ref={skip} onClick={finishIntro}>Skip intro</button>
           </div>
         </div>
       </div>}
